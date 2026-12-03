@@ -1,0 +1,125 @@
+// Prisma 7 schema — хранение актуальной prematch-линии
+// Разделил на статику (спорт, турики, тимы, события) и динамику (факторы они же кэфы),
+// чтобы не перезаписывать событие при каждом изменении коэффициента.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Sport {
+  id        Int      @id @default(autoincrement())
+  fonbetId  Int      @unique
+  name      String
+  alias     String?
+  sortOrder String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tournaments Tournament[]
+  events      Event[]
+}
+
+model Tournament {
+  id               Int      @id @default(autoincrement())
+  fonbetId         Int      @unique
+  name             String
+  parentId         Int?
+  parent           Tournament?    @relation("TournamentHierarchy", fields: [parentId], references: [id])
+  children         Tournament[]   @relation("TournamentHierarchy")
+  sportId          Int
+  sport            Sport          @relation(fields: [sportId], references: [id])
+  regionId         Int?
+  tournamentInfoId Int?
+  sportCategoryId  Int?
+  geoCategoryId    Int?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  events Event[]
+}
+
+model Team {
+  id        Int      @id @default(autoincrement())
+  fonbetId  Int      @unique
+  name      String
+  short     String?
+  short2    String?
+  regionId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  eventsAsTeam1 Event[] @relation("EventTeam1")
+  eventsAsTeam2 Event[] @relation("EventTeam2")
+}
+
+model Event {
+  id             Int      @id @default(autoincrement())
+  fonbetId       Int      @unique
+  sportId        Int
+  sport          Sport    @relation(fields: [sportId], references: [id])
+  team1Id        Int?
+  team1          Team?    @relation("EventTeam1", fields: [team1Id], references: [id])
+  team1Name      String?
+  team2Id        Int?
+  team2          Team?    @relation("EventTeam2", fields: [team2Id], references: [id])
+  team2Name      String?
+  tournamentId   Int?
+  tournament     Tournament? @relation(fields: [tournamentId], references: [id])
+  startTime      DateTime
+  status         String    // 'prematch' | 'closed' | 'live'
+  blocked        Boolean   @default(false)
+
+  factors Factor[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([sportId])
+}
+
+model Factor {
+  id        Int      @id @default(autoincrement())
+  fonbetId  Int      // внутренний id рынка/коэфа из апи (поле f), вроде как айди
+  eventId   Int
+  event     Event    @relation(fields: [eventId], references: [id])
+  value     Float
+  handicap  Float?
+  point     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([eventId])
+  @@index([fonbetId, eventId])
+}
+
+model SyncLog {
+  id        Int      @id @default(autoincrement())
+  startedAt DateTime @default(now())
+  finishedAt DateTime?
+  eventsAdded   Int @default(0)
+  eventsUpdated Int @default(0)
+  factorsAdded  Int @default(0)
+  factorsUpdated Int @default(0)
+  status     String   // 'success' | 'error'
+  errorMessage String?
+
+  @@index([startedAt])
+}
+
+model LineChange {
+  id        Int      @id @default(autoincrement())
+  eventFonbetId Int?   // ссылка по fonbetId, т.к. событие могло быть удалено
+  type      String   // 'new_event' | 'status_changed' | 'factor_changed' | 'event_removed'
+  field     String?  // например 'status', 'value', 'handicap'
+  oldValue  Json?
+  newValue  Json?
+  createdAt DateTime @default(now())
+
+  @@index([eventFonbetId])
+  @@index([type])
+  @@index([createdAt])
+}

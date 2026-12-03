@@ -1,0 +1,5 @@
+ALTER TABLE "Event"
+    ALTER COLUMN "team1Id" DROP NOT NULL,
+    ALTER COLUMN "team2Id" DROP NOT NULL,
+    ADD COLUMN "team1Name" TEXT,
+    ADD COLUMN "team2Name" TEXT;

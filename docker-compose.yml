@@ -1,0 +1,87 @@
+x-parsing-build: &parsing-build
+  context: .
+  dockerfile: apps/parsing/Dockerfile
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: interview_postgres
+    environment:
+      POSTGRES_USER: fonbet
+      POSTGRES_PASSWORD: fonbet
+      POSTGRES_DB: fonbet
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fonbet -d fonbet"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: interview_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    build: *parsing-build
+    command:
+      ["pnpm", "--filter", "@interview/prisma", "prisma:migrate:deploy"]
+    environment:
+      DATABASE_URL: postgresql://fonbet:fonbet@postgres:5432/fonbet?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build: *parsing-build
+    container_name: interview_parsing_app
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://fonbet:fonbet@postgres:5432/fonbet?schema=public
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      RABBITMQ_QUEUE: fonbet.line.changes
+      RABBITMQ_EXCHANGE: fonbet.line
+      FONBET_API_BASE: ${FONBET_API_BASE:-https://line-lb61.bk6bba-resources.com}
+      FONBET_API_ENDPOINT: /ma/events/list
+      FONBET_API_LANG: ru
+      FONBET_API_SCOPE_MARKET: 1600
+      SYNC_INTERVAL_MS: 60000
+      PORT: 3000
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  postgres_data:

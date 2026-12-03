@@ -1,0 +1,35 @@
+{
+  "name": "interview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Парсинг линии Fonbet. NestJS монорепа",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @interview/parsing start:dev",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter @interview/parsing start",
+    "db:generate": "pnpm --filter @interview/prisma prisma:generate",
+    "db:push": "pnpm --filter @interview/prisma prisma:push",
+    "db:migrate": "pnpm --filter @interview/prisma prisma:migrate",
+    "db:migrate:deploy": "pnpm --filter @interview/prisma prisma:migrate:deploy",
+    "test": "pnpm --filter @interview/parsing test",
+    "test:e2e": "pnpm --filter @interview/parsing test:e2e",
+    "lint": "pnpm --filter @interview/parsing lint",
+    "typecheck": "pnpm --filter @interview/parsing exec tsc --noEmit --pretty false",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\""
+  },
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.4",
+    "@nestjs/cli": "^10.4.2"
+  }
+}
