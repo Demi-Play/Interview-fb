@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '@interview/prisma'
 import { PrismaService } from '@interview/prisma';
 import { FonbetService } from '../fonbet/fonbet.service.js';
 import { RabbitMQService } from '../rabbitmq/rabbitmq.service.js';

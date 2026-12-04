@@ -13,6 +13,7 @@ RUN pnpm install --frozen-lockfile
 
 # Генерируем Prisma Client
 RUN pnpm --filter @interview/prisma prisma:generate
+RUN pnpm exec tsc --build libs/prisma/tsconfig.json
 
 # Собираем приложение
 RUN pnpm --filter @interview/parsing build

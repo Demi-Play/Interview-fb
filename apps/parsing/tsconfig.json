@@ -18,8 +18,22 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "ignoreDeprecations": "6.0",
-    "types": ["vitest/globals", "node"]
+    "types": [
+      "vitest/globals",
+      "node"
+    ]
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "test"]
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "test"
+  ],
+    "references": [
+      {
+        "path": "../../libs/prisma"
+      }
+    ]
 }

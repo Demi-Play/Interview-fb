@@ -19,6 +19,12 @@
 docker compose up -d --build
 ```
 
+### Prisma studio:
+```bash
+cd libs/prisma
+npx -y prisma@7 studio --port 5555 --url "postgresql://fonbet:fonbet@postgres:5432/fonbet?schema=public" --browser none
+```
+
 Если база уже содержит таблицы, но ещё не отслеживается Prisma Migrate, один раз привяжите существующую схему к начальным миграциям, не сбрасывая данные:
 
 ```bash

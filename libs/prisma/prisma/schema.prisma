@@ -2,7 +2,8 @@
 // Разделил на статику (спорт, турики, тимы, события) и динамику (факторы они же кэфы),
 // чтобы не перезаписывать событие при каждом изменении коэффициента.
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {

@@ -22,7 +22,7 @@ import {
   SyncQueryDto,
 } from './dto/line-response.dto.js';
 import { PrismaService } from '@interview/prisma';
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '@interview/prisma';
 
 const lineEventSelect = {
   id: true,
